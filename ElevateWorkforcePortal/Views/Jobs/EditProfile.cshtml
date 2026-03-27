@@ -1,0 +1,23 @@
+﻿@model ElevateWorkforcePortal.Models.ApplicationUser
+
+<h2>Edit Profile</h2>
+
+<form method="post">
+    <div class="mb-3">
+        <label>Phone Number</label>
+        <input asp-for="PhoneNumber" class="form-control" />
+    </div>
+    he video
+    <div class="mb-3">
+        <label>Skills</label>
+        <input asp-for="Skills" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Bio</label>
+        <textarea asp-for="Bio" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save Profile</button>
+    <a asp-action="MyProfile" class="btn btn-secondary">Cancel</a>
+</form>

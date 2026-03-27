@@ -1,0 +1,179 @@
+﻿@model IPagedList<ElevateWorkforcePortal.Models.Job>
+@using X.PagedList.Mvc.Core
+@using X.PagedList
+
+<!-- ===================== DASHBOARD STATS ===================== -->
+<div class="row mb-4 text-center">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 border-primary">
+            <h5>Total Jobs</h5>
+            <h3 class="text-primary">@ViewBag.TotalJobs</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 border-dark">
+            <h5>Total Applications</h5>
+            <h3>@ViewBag.TotalApplications</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 border-warning">
+            <h5>Pending</h5>
+            <h3 class="text-warning">@ViewBag.PendingApplications</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 border-success">
+            <h5>Shortlisted</h5>
+            <h3 class="text-success">@ViewBag.ShortlistedApplications</h3>
+        </div>
+    </div>
+
+</div>
+
+<h2 class="mb-3">My Jobs</h2>
+
+<!-- ===================== FILTER FORM ===================== -->
+<form method="get" asp-action="Dashboard" class="row g-2 mb-3">
+
+    <div class="col-md-6">
+        <input type="text" name="searchString" class="form-control"
+               placeholder="Search by title or location..."
+               value="@(ViewData["CurrentFilter"]?.ToString() ?? "")" />
+    </div>
+
+    <div class="col-md-3">
+        @{
+            var currentType = ViewData["CurrentJobType"]?.ToString();
+        }
+
+        @Html.DropDownList(
+        "jobType",
+                new List<SelectListItem>
+                {
+                new SelectListItem { Text = "Full Time", Value = "Full Time", Selected = currentType=="Full Time" },
+                new SelectListItem { Text = "Part Time", Value = "Part Time", Selected = currentType=="Part Time" },
+                new SelectListItem { Text = "Contract", Value = "Contract", Selected = currentType=="Contract" },
+                new SelectListItem { Text = "Internship", Value = "Internship", Selected = currentType=="Internship" }
+                },
+                "All Job Types",
+                new { @class = "form-select" }
+                )
+    </div>
+
+    <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search"></i> Filter
+        </button>
+    </div>
+</form>
+
+<!-- ===================== ACTION BUTTONS ===================== -->
+<div class="mb-3 d-flex justify-content-between">
+    <a asp-action="Create" class="btn btn-success">
+        <i class="bi bi-plus-lg"></i> Post New Job
+    </a>
+
+    <a asp-action="AuditLogs" class="btn btn-dark">
+        <i class="bi bi-clock-history"></i> View Audit Logs
+    </a>
+</div>
+
+<!-- ===================== TABLE ===================== -->
+@if (!Model.Any())
+{
+    <p class="text-muted">You have not posted any jobs yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Salary</th>
+                    <th>Job Type</th>
+                    <th>Posted Date</th>
+                    <th style="width:240px;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var job in Model)
+                {
+                    <tr>
+                        <td>
+                            @job.Title
+                            @if (job.ExpiryDate != null && job.ExpiryDate < DateTime.Today)
+                            {
+                                <span class="badge bg-danger ms-1">Expired</span>
+                            }
+                        </td>
+
+                        <td>@job.Location</td>
+                        <td>@job.Salary.ToString("C")</td>
+                        <td>@job.JobType</td>
+                        <td>@job.PostedDate.ToString("dd/MM/yyyy")</td>
+
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@job.JobId"
+                               class="btn btn-warning btn-sm mb-1">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+
+                            <a asp-action="Delete" asp-route-id="@job.JobId"
+                               class="btn btn-danger btn-sm mb-1">
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+
+                            <a asp-action="JobApplications" asp-route-jobId="@job.JobId"
+                               class="btn btn-info btn-sm mb-1">
+                                View Applications
+                            </a>
+
+                            @if (job.IsActive)
+                            {
+                                <a asp-action="DisableJob" asp-route-id="@job.JobId"
+                                   class="btn btn-outline-danger btn-sm mb-1">
+                                    Disable
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Disabled</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <script>
+        const ctx = document.getElementById('statusChart');
+
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Pending', 'Shortlisted', 'Other'],
+                datasets: [{
+                    data: [
+                        @ViewBag.PendingApplications,
+                        @ViewBag.ShortlistedApplications,
+                        @ViewBag.TotalApplications - (@ViewBag.PendingApplications + @ViewBag.ShortlistedApplications)
+                    ],
+                    borderWidth: 1
+                }]
+            }
+        });
+    </script>
+
+    <!-- ===================== PAGINATION ===================== -->
+    <div class="card-footer d-flex justify-content-center mt-3">
+        @Html.PagedListPager(Model, page => Url.Action("Dashboard", new { page }))
+    </div>
+}

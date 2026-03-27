@@ -1,0 +1,31 @@
+﻿@model ElevateWorkforcePortal.Models.Job
+
+<h2>Job Details</h2>
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title">@Model.Title</h4>
+        <p><strong>Location:</strong> @Model.Location</p>
+        <p><strong>Salary:</strong> @Model.Salary.ToString("C")</p>
+        <p><strong>Posted On:</strong> @Model.PostedDate.ToString("dd/MM/yyyy")</p>
+        <p><strong>Description:</strong> @Model.Description</p>
+    </div>
+</div>
+
+<!-- APPLY BUTTON -->
+@if (User.Identity.IsAuthenticated)
+{
+    <a asp-action="Apply" asp-route-id="@Model.JobId" class="btn btn-success mt-3">
+        Apply Now
+    </a>
+}
+else
+{
+    <p class="text-muted mt-3">
+        Please login to apply for this job.
+    </p>
+}
+
+<p>
+    <a asp-controller="Jobs" asp-action="Index" class="btn btn-secondary mt-2">Back to Jobs</a>
+</p>

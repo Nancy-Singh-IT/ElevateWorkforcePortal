@@ -1,0 +1,97 @@
+﻿@model ElevateWorkforcePortal.Models.JobApplication
+
+<h2>Application Details</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="card p-3">
+
+    <p><strong>Applicant Name:</strong> @Model.Applicant.FullName</p>
+    <p><strong>Email:</strong> @Model.Applicant.Email</p>
+    <p><strong>Job Title:</strong> @Model.Job.Title</p>
+    <p><strong>Location:</strong> @Model.Job.Location</p>
+    <p><strong>Applied On:</strong> @Model.AppliedDate.ToString("dd/MM/yyyy")</p>
+    <p>
+        <strong>Status:</strong>
+        <span class="badge bg-info">@Model.Status</span>
+    </p>
+
+    <!-- Company can change status -->
+    @if (User.Identity.IsAuthenticated && User.Identity.Name == Model.Job.Company.UserName)
+    {
+        <form asp-action="ChangeStatus" method="post" class="mt-3 d-flex align-items-center">
+            <input type="hidden" name="id" value="@Model.JobApplicationId" />
+
+            <select name="status" class="form-select w-25">
+                <option value="@Model.Status" selected>@Model.Status</option>
+                <option>Pending</option>
+                <option>Shortlisted</option>
+                <option>Rejected</option>
+                <option>Hired</option>
+            </select>
+
+            <button type="submit" class="btn btn-success ms-2">
+                Update Status
+            </button>
+        </form>
+    }
+
+    <hr />
+
+    <h5>Cover Letter</h5>
+    <div class="border rounded p-3 bg-light">
+        @Model.CoverLetter
+    </div>
+</div>
+
+<hr />
+
+<h4>Status Audit History</h4>
+
+@if (Model.ApplicationStatusAudits != null && Model.ApplicationStatusAudits.Any())
+{
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Old Status</th>
+                <th>New Status</th>
+                <th>Changed By</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var log in Model.ApplicationStatusAudits.OrderByDescending(x => x.ChangedOn))
+            {
+                <tr>
+                    <td>@log.OldStatus</td>
+                    <td>@log.NewStatus</td>
+                    <td>@log.ChangedByUser?.FullName</td>
+                    <td>@log.ChangedOn.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">No audit records found.</p>
+}
+
+@if (!string.IsNullOrEmpty(Model.ResumePath))
+{
+    <p>
+        <strong>Resume:</strong>
+        <a href="@Model.ResumePath" target="_blank" class="btn btn-outline-primary btn-sm">
+            Download Resume
+        </a>
+    </p>
+}
+
+<a asp-action="JobApplications"
+   asp-route-jobId="@Model.JobId"
+   class="btn btn-secondary mt-3">
+    Back to Applications
+</a>

@@ -1,0 +1,59 @@
+﻿@model ElevateWorkforcePortal.Models.JobApplication
+
+@{
+    ViewData["Title"] = "Apply for Job";
+}
+
+<h2>Apply for: @ViewBag.JobTitle</h2>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <strong>Form Error:</strong>
+        <ul>
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+
+
+<form asp-action="Apply" method="post" enctype="multipart/form-data"">
+    @Html.AntiForgeryToken()
+
+    <!-- Display only (not part of model) -->
+    <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input class="form-control" value="@ViewBag.UserName" readonly />
+        <input type="hidden" asp-for="FullName" value="@ViewBag.UserName" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" value="@ViewBag.UserEmail" readonly />
+        <input type="hidden" asp-for="Email" value="@ViewBag.UserEmail" />
+    </div>
+
+    <!-- Only real input -->
+    <div class="mb-3">
+        <label asp-for="CoverLetter" class="form-label"></label>
+        <textarea asp-for="CoverLetter" class="form-control"></textarea>
+        <span asp-validation-for="CoverLetter" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Upload Resume (PDF only)</label>
+        <input type="file" name="resumeFile" class="form-control" accept=".pdf" required />
+    </div>
+
+    <!-- Hidden -->
+    <input type="hidden" asp-for="JobId" />
+
+    <button type="submit" class="btn btn-primary">Submit Application</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

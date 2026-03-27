@@ -1,0 +1,140 @@
+﻿@using X.PagedList.Mvc.Core
+@using X.PagedList
+@model IPagedList<ElevateWorkforcePortal.Models.JobApplication>
+
+<h2>My Applications</h2>
+@if (ViewBag.Expired == true)
+{
+    <div class="alert alert-warning">
+        This job is expired. Applications are read-only.
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<h2>Applications for: @ViewBag.JobTitle</h2>
+
+<form method="get" asp-action="JobApplications" class="row g-2 mb-3">
+    <input type="hidden" name="jobId" value="@ViewBag.JobId" />
+
+    <div class="col-md-6">
+        <input type="text" name="searchString" class="form-control"
+               placeholder="Search by applicant name or email"
+               value="@(ViewData["CurrentFilter"]?.ToString() ?? "")" />
+    </div>
+
+  <div class="col-md-3">
+        @{
+            var currentStatus = ViewData["CurrentStatus"]?.ToString();
+        }
+
+        @Html.DropDownList(
+        "status",
+                new List<SelectListItem>
+                {
+                new SelectListItem { Text = "Pending", Value = "Pending", Selected = currentStatus=="Pending" },
+                new SelectListItem { Text = "Shortlisted", Value = "Shortlisted", Selected = currentStatus=="Shortlisted" },
+                new SelectListItem { Text = "Rejected", Value = "Rejected", Selected = currentStatus=="Rejected" },
+                new SelectListItem { Text = "Hired", Value = "Hired", Selected = currentStatus=="Hired" }
+                },
+                "All Statuses",
+                new { @class = "form-select" }
+                )
+
+</div>
+
+
+    <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search"></i> Filter
+        </button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You haven't applied for any jobs yet.</div>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Applicant</th>
+                <th>Email</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var app in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="ApplicantProfile"
+                           asp-route-id="@app.ApplicantId">
+                            @app.Applicant.FullName
+                        </a>
+                    </td>
+
+                    <td>@app.Applicant.Email</td>
+                    <td>@app.AppliedDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @switch (app.Status)
+                        {
+                            case "Pending":
+                                <span class="badge bg-secondary">@app.Status</span>
+                                break;
+                            case "Shortlisted":
+                                <span class="badge bg-primary">@app.Status</span>
+                                break;
+                            case "Rejected":
+                                <span class="badge bg-danger">@app.Status</span>
+                                break;
+                            case "Hired":
+                                <span class="badge bg-success">@app.Status</span>
+                                break;
+                            default:
+                                <span class="badge bg-light text-dark">@app.Status</span>
+                                break;
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="ApplicationDetails" asp-route-id="@app.JobApplicationId"
+                           class="btn btn-info btn-sm mb-1">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+
+                        <a asp-action="UpdateStatus" asp-route-id="@app.JobApplicationId" asp-route-status="Shortlisted"
+                           class="btn btn-primary btn-sm mb-1">Shortlist</a>
+                        <a asp-action="UpdateStatus" asp-route-id="@app.JobApplicationId" asp-route-status="Rejected"
+                           class="btn btn-danger btn-sm mb-1">Reject</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-center mt-3">
+        @Html.PagedListPager(Model, page => Url.Action("JobApplications", new {
+        page,
+        jobId = ViewBag.JobId,
+        searchString = ViewData["CurrentFilter"],
+        status = ViewData["CurrentStatus"]
+        }),
+        new X.PagedList.Mvc.Core.PagedListRenderOptions
+        {
+            UlElementClasses = new[] { "pagination" },
+            LiElementClasses = new[] { "page-item" },
+            PageClasses = new[] { "page-link" },
+            MaximumPageNumbersToDisplay = 5
+        })
+
+    </div>
+}

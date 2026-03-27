@@ -1,0 +1,70 @@
+﻿@model ElevateWorkforcePortal.Models.Job
+
+@{
+    ViewData["Title"] = "Post Job";
+}
+
+<div class="card shadow-sm p-4">
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+
+    <!-- Validation Summary -->
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" />
+            <span asp-validation-for="Location" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Salary" class="form-label"></label>
+            <input asp-for="Salary" type="number" class="form-control" />
+            <span asp-validation-for="Salary" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="JobType" class="form-label"></label>
+            <select asp-for="JobType" class="form-control">
+                <option value="">-- Select Job Type --</option>
+                <option>Full Time</option>
+                <option>Part Time</option>
+                <option>Contract</option>
+                <option>Internship</option>
+                <option>Remote</option>
+            </select>
+            <span asp-validation-for="JobType" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Expiry Date</label>
+            <input asp-for="ExpiryDate" type="date" class="form-control" required />
+        </div>
+
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Post Job
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Cancel
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

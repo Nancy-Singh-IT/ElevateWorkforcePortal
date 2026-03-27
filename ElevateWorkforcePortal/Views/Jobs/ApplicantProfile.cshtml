@@ -1,0 +1,61 @@
+﻿@model ElevateWorkforcePortal.Models.ApplicationUser
+
+<h2>Applicant Profile</h2>
+
+<div class="card p-3 mb-3">
+    <p><strong>Name:</strong> @Model.FullName</p>
+    <p><strong>Email:</strong> @Model.Email</p>
+
+    @if (!string.IsNullOrEmpty(Model.ResumePath))
+    {
+        <p>
+            <strong>Resume:</strong>
+            <a asp-action="ViewResume"
+               asp-route-path="@Model.ResumePath"
+               target="_blank"
+               class="btn btn-outline-primary">
+                👁 View Resume
+            </a>
+            <a href="@Model.ResumePath" download class="btn btn-outline-secondary">
+                ⬇ Download
+            </a>
+
+
+        </p>
+    }
+</div>
+
+<hr />
+
+<h4>Applications by this Applicant</h4>
+
+@if (Model.JobApplications != null && Model.JobApplications.Any())
+{
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Job Title</th>
+                <th>Applied On</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var app in Model.JobApplications)
+            {
+                <tr>
+                    <td>@app.Job.Title</td>
+                    <td>@app.AppliedDate.ToString("dd/MM/yyyy")</td>
+                    <td>@app.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">No applications found.</p>
+}
+
+<a asp-action="Dashboard" class="btn btn-secondary mt-3">
+    Back to Dashboard
+</a>

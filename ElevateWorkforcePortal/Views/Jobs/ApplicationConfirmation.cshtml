@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "Application Submitted";
+}
+
+<div class="text-center mt-5">
+
+    <i class="bi bi-check-circle-fill text-success" style="font-size:70px;"></i>
+
+    <h2 class="mt-3 text-success">Application Submitted Successfully!</h2>
+
+    <p class="mt-3 fs-5">
+        Your application for <strong>@ViewBag.JobTitle</strong> has been submitted.
+    </p>
+
+    <p class="text-muted">
+        The employer will review your application and update your status.
+    </p>
+
+    <div class="mt-4">
+        <a asp-action="MyApplications" class="btn btn-primary me-2">
+            View My Applications
+        </a>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Browse More Jobs
+        </a>
+    </div>
+
+</div>

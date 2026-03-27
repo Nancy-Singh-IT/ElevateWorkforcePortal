@@ -1,0 +1,31 @@
+﻿@model IEnumerable<ElevateWorkforcePortal.Models.ApplicationStatusAudit>
+
+<h2>Audit Logs</h2>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Old Value</th>
+            <th>New Value</th>
+            <th>Changed By</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in Model)
+        {
+            <tr>
+                <td>@log.OldStatus</td>
+                <td>@log.NewStatus</td>
+                <td>@log.ChangedByUser?.FullName</td>
+                <td>@log.ChangedOn.ToString("dd/MM/yyyy HH:mm")</td>
+
+            </tr>
+        }
+    </tbody>
+</table>

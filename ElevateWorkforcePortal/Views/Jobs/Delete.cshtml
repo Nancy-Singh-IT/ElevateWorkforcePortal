@@ -1,0 +1,23 @@
+﻿@model ElevateWorkforcePortal.Models.Job
+
+<h2>Delete Job</h2>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this job?
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h4 class="card-title">@Model.Title</h4>
+        <p>@Model.Description</p>
+        <p><strong>Location:</strong> @Model.Location</p>
+        <p><strong>Salary:</strong> @Model.Salary.ToString("C")</p>
+    </div>
+</div>
+
+<form asp-controller="Jobs" asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="JobId" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-controller="Jobs" asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

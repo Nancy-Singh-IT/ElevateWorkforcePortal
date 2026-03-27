@@ -1,0 +1,52 @@
+﻿/* ===== Home Page Hero Section ===== */
+
+.hero-section {
+    min-height: 100vh; /* FULL screen */
+    width: 100%;
+    background-image: url('/images/hero.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* Dark overlay for text readability */
+.hero-overlay {
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 40px;
+    border-radius: 10px;
+    text-align: center;
+    color: #ffffff;
+    max-width: 600px;
+}
+
+    /* Heading style */
+    .hero-overlay h1 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+
+    /* Paragraph text */
+    .hero-overlay p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    /* Call-to-action button */
+    .hero-overlay a {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 12px 28px;
+        background-color: #0d6efd;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+        .hero-overlay a:hover {
+            background-color: #0b5ed7;
+        }
